@@ -146,6 +146,16 @@ Targets remain targets: 10,000 events/sec and 1,000 devices were not measured as
 - The simulator can emit duplicates, invalid payloads, delay, spikes, and TCP disconnects. Those are flags, not a hardware fault model.
 - gRPC is not implemented.
 
+### To reach GO
+
+Each item is a gate this repository has not passed yet. Tick it only with a recorded run.
+
+- [ ] Install the Helm chart on a live Kubernetes cluster with a persistent volume.
+- [ ] Run docker compose up with Prometheus and Grafana and record a dashboard.
+- [ ] Inject loss and delay with tc netem and measure replay and duplicate counts.
+- [ ] Export OpenTelemetry to a running collector.
+- [ ] Add TLS on the uplink.
+
 ## References
 
 - [Go net package](https://pkg.go.dev/net)
