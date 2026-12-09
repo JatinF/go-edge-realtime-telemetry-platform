@@ -63,7 +63,7 @@ UDP loss in unit tests is a full worker queue. `tests/chaos/netem_test.go` skips
 
 ## How can another engineer reproduce the demo and the benchmarks?
 
-Requirements: Go 1.26.4. Docker, Mosquitto, Kubernetes, and Prometheus are not required for `go test`.
+Requirements: Go 1.26.10. Docker, Mosquitto, Kubernetes, and Prometheus are not required for `go test`.
 
 ```powershell
 Set-Location F:\agy\github\go-edge-realtime-telemetry-platform

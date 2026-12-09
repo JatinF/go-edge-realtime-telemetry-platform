@@ -1,6 +1,6 @@
-# Toolchain tag matches go.mod (go 1.26.4). This image has not been built on the
-# authoring workstation. Docker is not installed there.
-FROM golang:1.26.4 AS build
+# Toolchain tag matches go.mod (go 1.26.10). The image is built and scanned by the
+# docker job in .github/workflows/ci.yml.
+FROM golang:1.26.10 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 COPY . .
