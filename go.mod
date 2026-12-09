@@ -1,6 +1,6 @@
 module github.com/JatinF/go-edge-realtime-telemetry-platform
 
-go 1.26.10
+go 1.26.11
 
 require (
 	github.com/eclipse/paho.mqtt.golang v1.5.1
@@ -33,7 +33,7 @@ require (
 	go.opentelemetry.io/otel/log v1.47.0 // indirect
 	go.opentelemetry.io/otel/metric v1.47.0 // indirect
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
-	golang.org/x/net v0.55.0 // indirect
+	golang.org/x/net v0.57.0 // indirect
 	golang.org/x/sync v0.17.0 // indirect
 	golang.org/x/sys v0.48.0 // indirect
 	google.golang.org/protobuf v1.36.1 // indirect
