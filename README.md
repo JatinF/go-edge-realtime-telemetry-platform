@@ -147,7 +147,8 @@ Targets remain targets: 10,000 events/sec and 1,000 devices were not measured as
 - HMAC is not confidentiality and not TLS.
 - One SQLite connection serializes writes. WAL is on. Delivered rows are kept, so the pending-row cap does not cap file growth. Free bytes on disk are not measured.
 - The OpenTelemetry SDK writes to an in-process ring. No collector has been run.
-- Docker, Mosquitto, Kubernetes, Grafana, a Prometheus server, and `tc netem` were not run on the authoring workstation. Docker and kubectl are not installed there. CI defines a build, a compose config (not `up`), a Mosquitto job, a Helm template, and a Trivy invocation with exit code 0. Those jobs have not been observed from this workstation. A Trivy exit code of 0 does not mean zero CVEs.
+- GitHub Actions ran the container and broker jobs on commit `f9734d8`, run [48244092170](https://github.com/JatinF/go-edge-realtime-telemetry-platform/actions/runs/48244092170): `docker` built the image, checked `docker compose ... config`, and ran Trivy 0.58.1, which reported 0 CRITICAL, 0 HIGH, 0 MEDIUM and 0 LOW findings in the image and the three Go binaries (7 advisories with no severity score); `mosquitto` ran `./internal/mqtt/` against Eclipse Mosquitto 2; `helm` rendered the chart with `helm template`. Trivy now fails the job on any fixable HIGH or CRITICAL finding.
+- Kubernetes (a live cluster), Grafana, a Prometheus server, `docker compose up`, and `tc netem` were not run. Docker and kubectl are not installed on the authoring workstation.
 - Compose lab data is a tmpfs. It is not durable across container removal. The Helm chart requests a volume claim and has not been applied.
 - MQTT clean session is false. Queued QoS 1 delivery while the gateway is offline depends on the broker storing the session.
 - The simulator can emit duplicates, invalid payloads, delay, spikes, and TCP disconnects. Those are flags, not a hardware fault model.

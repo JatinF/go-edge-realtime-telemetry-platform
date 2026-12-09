@@ -30,9 +30,9 @@ HMAC does not hide the payload. It is not a substitute for DTLS or a VPN. A skew
 
 ## What this lab does not claim
 
-No production network policy, no secret manager, no image scan result, and no proof that Mosquitto TLS was negotiated against Eclipse Mosquitto. Local MQTT TLS is covered by the embedded broker test. The GitHub Actions Mosquitto job uses the anonymous lab listener and has not been observed from this workstation.
+No production network policy, no secret manager, and no proof that Mosquitto TLS was negotiated against Eclipse Mosquitto. Local MQTT TLS is covered by the embedded broker test. The GitHub Actions `mosquitto` job uses the anonymous lab listener; it passed on commit `f9734d8` (run 48244092170).
 
-Trivy is configured with exit code 0. A green scan job would not mean zero CVEs. No scan log exists from this workstation.
+Trivy 0.58.1 scans the image in the `docker` job and fails it on any fixable HIGH or CRITICAL finding. On commit `f9734d8` (run 48244092170) it reported 0 CRITICAL, 0 HIGH, 0 MEDIUM and 0 LOW across the image and the three Go binaries, plus 7 advisories with no severity score. A clean scan covers known, published advisories only.
 
 ## Abuse
 

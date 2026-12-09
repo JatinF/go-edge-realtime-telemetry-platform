@@ -25,7 +25,7 @@ jobs:
       - name: compose config
         run: docker compose -f deployments/compose.yaml --profile lab config
       - name: scan image
-        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.1 image --exit-code 0 edge-gateway:local
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.1 image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed edge-gateway:local
 
   mosquitto:
     runs-on: ubuntu-24.04
