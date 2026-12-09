@@ -1,6 +1,6 @@
-# Toolchain tag matches go.mod (go 1.26.11). The image is built and scanned by the
+# Toolchain tag matches go.mod (go 1.26.12). The image is built and scanned by the
 # docker job in .github/workflows/ci.yml.
-FROM golang:1.26.11 AS build
+FROM golang:1.26.12 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 COPY . .
