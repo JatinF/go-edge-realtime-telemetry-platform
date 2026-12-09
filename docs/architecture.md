@@ -2,17 +2,9 @@
 
 This repository is a simulated industrial edge gateway. Device identifiers look like `SYN-PU-001`. Readings are synthetic. The process logs `SIMULATED_EDGE_NOT_A_BLOOM_SITE`. It is not a Bloom Energy system and it does not talk to field equipment.
 
-```mermaid
-flowchart LR
-  devices[Simulated devices] --> tcpNode[TCP receiver]
-  devices --> udpNode[UDP receiver]
-  devices --> mqttNode[MQTT receiver]
-  tcpNode --> gatewayNode[Edge gateway]
-  udpNode --> gatewayNode
-  mqttNode --> gatewayNode
-  gatewayNode --> bufferNode[SQLite WAL buffer]
-  bufferNode --> cloudNode[Cloud ingestion API]
-```
+![Edge gateway: simulated devices, TCP, UDP and MQTT receivers, the gateway and SQLite buffer, monitoring, and the delivery worker posting to the cloud API.](diagrams/sketch-architecture.svg)
+
+![One event from receive to delivered: validation, backpressure, duplicate and pending-cap checks, local commit, and the cloud result.](diagrams/sketch-event-path.svg)
 
 | Component | Responsibility | Code |
 | --- | --- | --- |

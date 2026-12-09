@@ -95,17 +95,9 @@ go test -count=1 -timeout 180s .\tests\load\
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  devices[Simulated devices] --> tcpNode[TCP receiver]
-  devices --> udpNode[UDP receiver]
-  devices --> mqttNode[MQTT receiver]
-  tcpNode --> gatewayNode[Edge gateway]
-  udpNode --> gatewayNode
-  mqttNode --> gatewayNode
-  gatewayNode --> bufferNode[SQLite WAL buffer]
-  bufferNode --> cloudNode[Cloud ingestion API]
-```
+![Edge gateway: simulated devices, TCP, UDP and MQTT receivers, the gateway and SQLite buffer, monitoring, and the delivery worker posting to the cloud API.](docs/diagrams/sketch-architecture.svg)
+
+![One event from receive to delivered: validation, backpressure, duplicate and pending-cap checks, local commit, and the cloud result.](docs/diagrams/sketch-event-path.svg)
 
 More detail is in [docs/architecture.md](docs/architecture.md), [docs/reliability.md](docs/reliability.md), [docs/threat-model.md](docs/threat-model.md), [docs/benchmarking.md](docs/benchmarking.md), and [docs/runbook.md](docs/runbook.md).
 
