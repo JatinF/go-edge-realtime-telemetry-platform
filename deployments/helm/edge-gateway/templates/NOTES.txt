@@ -1,0 +1,4 @@
+This render is not an install.
+values.applied is {{ .Values.applied }}.
+Do not kubectl apply this output unless you have decided to deploy it.
+The image tag is local. This chart does not push to a registry.

@@ -1,0 +1,7 @@
+# not loaded
+# This file is not mounted by deployments/compose.yaml.
+# The lab profile mounts monitoring/prometheus.integration.yml instead.
+# No Prometheus server has been started from this repository on the authoring workstation.
+global:
+  scrape_interval: 15s
+scrape_configs: []

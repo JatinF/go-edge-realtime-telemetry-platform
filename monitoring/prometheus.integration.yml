@@ -1,0 +1,10 @@
+# Mounted only by the compose profile "lab". That profile has not been started here.
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: edge-gateway
+    static_configs:
+      - targets: ["gateway:9700"]
+  - job_name: cloud-receiver
+    static_configs:
+      - targets: ["cloud:9800"]

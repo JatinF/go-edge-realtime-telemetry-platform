@@ -1,0 +1,6 @@
+apiVersion: v2
+name: edge-gateway
+description: Local Helm template. Rendering this chart is not an install. applied stays false.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

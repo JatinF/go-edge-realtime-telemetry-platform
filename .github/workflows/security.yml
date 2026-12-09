@@ -1,0 +1,12 @@
+name: security
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  private-keys:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/reject_private_keys.py

@@ -1,0 +1,75 @@
+{
+  "go": "go1.26.4",
+  "goals_are_targets_not_results": {
+    "devices": {
+      "initial": 100,
+      "stretch": 1000
+    },
+    "local_ingest_p95_ms": {
+      "initial": 50,
+      "stretch": 20
+    },
+    "sustained_ingest_events_per_second": {
+      "initial": 1000,
+      "stretch": 10000
+    }
+  },
+  "goarch": "amd64",
+  "gomaxprocs": 8,
+  "goos": "windows",
+  "hardware": {
+    "cores": "4",
+    "logical_processors": "8",
+    "memory_free_kb": "12121748",
+    "memory_total_kb": "32916868",
+    "processor": "11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz",
+    "source": "caller-supplied EDGE_HW_* from the same session as this process"
+  },
+  "not_measured_by_this_test": [
+    "docker",
+    "kubernetes",
+    "mosquitto",
+    "grafana",
+    "prometheus server",
+    "tc netem"
+  ],
+  "notice": "SIMULATED_EDGE_NOT_A_BLOOM_SITE",
+  "race_detector": "not this process; go test -race is a separate command",
+  "recorded": true,
+  "samples": {
+    "in_process_accept": {
+      "devices": 100,
+      "duration_seconds": 0.873,
+      "events": 1000,
+      "events_per_second": 1145.914,
+      "latency_ms": {
+        "p50": 0.53,
+        "p95": 3.07,
+        "p99": 5.79
+      },
+      "payload_bytes": 252,
+      "transport": "gateway.Accept into sqlite on one connection, no socket"
+    },
+    "tcp_loopback": {
+      "devices": 100,
+      "duration_seconds": 0.242,
+      "events": 300,
+      "events_per_second": 1241.048,
+      "latency_ms": {
+        "p50": 0.5,
+        "p95": 3.99,
+        "p99": 5.15
+      },
+      "payload_bytes": 252,
+      "transport": "one TCP connection, 4-byte length prefix, 127.0.0.1, ack after local commit"
+    }
+  },
+  "when": "2026-11-18T01:12:14Z",
+  "go_test_bench": {
+    "command": "go test -bench=. -benchmem ./...",
+    "line": "BenchmarkPersist-8    1633    791032 ns/op    4164 B/op    88 allocs/op",
+    "source": "benchmarks/bench.txt from the same session",
+    "events_per_second_from_ns_op": 1264.1713609563203,
+    "note": "events_per_second_from_ns_op is 1e9 divided by the printed ns/op. It is not a second measurement."
+  }
+}

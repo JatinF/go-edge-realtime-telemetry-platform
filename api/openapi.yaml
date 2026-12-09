@@ -1,0 +1,205 @@
+openapi: 3.0.3
+info:
+  title: Simulated edge telemetry API
+  version: 0.1.0
+  description: |
+    Synthetic power-equipment telemetry. This is not a Bloom Energy system.
+    Notice: SIMULATED_EDGE_NOT_A_BLOOM_SITE.
+    The cloud batch API is idempotent on device_id plus sequence.
+    A TCP acknowledgment is not this HTTP API. A TCP ack means the gateway
+    committed the event in local SQLite. It does not mean the cloud has it.
+    UDP has no application acknowledgment.
+servers:
+  - url: http://127.0.0.1:9800
+    description: Cloud receiver default
+  - url: http://127.0.0.1:9700
+    description: Gateway health and metrics
+paths:
+  /v1/events/batch:
+    post:
+      summary: Accept a telemetry batch
+      description: |
+        At most 500 events. Each event is accepted, marked duplicate, or rejected.
+        An accepted or duplicate result is safe to treat as stored.
+        The gateway retries the whole HTTP call when the status is not 200.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchRequest"
+      responses:
+        "200":
+          description: Per-event results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchResponse"
+        "400":
+          description: Body, JSON, or batch size was rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: The store failed. The gateway reschedules the batch.
+  /v1/devices/{id}/latest:
+    get:
+      summary: Return the reading with the highest sequence for one device
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Latest stored event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "404":
+          description: No reading for that device
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /health/live:
+    get:
+      summary: Process liveness
+      responses:
+        "200":
+          description: Process is up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /health/ready:
+    get:
+      summary: Readiness
+      description: Ready when the local SQLite ping succeeds.
+      responses:
+        "200":
+          description: Ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "503":
+          description: Not ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /metrics:
+    get:
+      summary: Prometheus text
+      responses:
+        "200":
+          description: Metrics for this process
+          content:
+            text/plain:
+              schema:
+                type: string
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+    Measurements:
+      type: object
+      required: [voltage_v, current_a, power_kw, temperature_c]
+      properties:
+        voltage_v:
+          type: number
+          minimum: 0
+          maximum: 1000
+        current_a:
+          type: number
+          minimum: 0
+          maximum: 10000
+        power_kw:
+          type: number
+          minimum: 0
+          maximum: 100000
+        temperature_c:
+          type: number
+          minimum: -40
+          maximum: 200
+    Event:
+      type: object
+      required: [schema_version, device_id, sequence, timestamp, measurements, status]
+      properties:
+        schema_version:
+          type: integer
+          enum: [1]
+        device_id:
+          type: string
+          description: Lab identifiers look like SYN-PU-001. They are not field asset tags.
+        sequence:
+          type: integer
+          minimum: 0
+        timestamp:
+          type: string
+          format: date-time
+        measurements:
+          $ref: "#/components/schemas/Measurements"
+        status:
+          type: string
+          enum: [NORMAL, WARNING, FAULT]
+    BatchRequest:
+      type: object
+      required: [events]
+      properties:
+        events:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/Event"
+    Result:
+      type: object
+      required: [device_id, sequence, status]
+      properties:
+        device_id:
+          type: string
+        sequence:
+          type: integer
+        status:
+          type: string
+          enum: [accepted, duplicate, rejected]
+        error:
+          type: string
+    BatchResponse:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/Result"
+    TcpAck:
+      type: object
+      description: |
+        TCP only. persisted true means a local SQLite commit or a duplicate of one.
+        It does not mean the cloud stored the event.
+        error is busy, disk_full, invalid, or rejected.
+      properties:
+        persisted:
+          type: boolean
+        duplicate:
+          type: boolean
+        device_id:
+          type: string
+        sequence:
+          type: integer
+        error:
+          type: string

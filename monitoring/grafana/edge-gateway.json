@@ -1,0 +1,116 @@
+{
+  "loaded": false,
+  "description": "Not loaded. The authoring workstation did not import this dashboard and did not start Grafana. CPU and memory panels use the Prometheus process collector, not node exporter. A cloud delivery failure increments edge_cloud_retry_total when the batch is rescheduled. A schema rejection is terminal and is not that counter.",
+  "title": "Edge gateway (not loaded)",
+  "uid": "edge-gateway-lab",
+  "tags": ["edge", "not-loaded"],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "annotations": { "list": [] },
+  "templating": { "list": [] },
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Incoming events per second",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "refId": "A", "expr": "sum by (protocol) (rate(edge_events_received_total[1m]))" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "TCP connections",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "refId": "A", "expr": "edge_active_tcp_connections" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "UDP drops",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "refId": "A", "expr": "sum by (result) (rate(edge_events_dropped_total{protocol=\"udp\"}[1m]))" }]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Queue depth",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "refId": "A", "expr": "edge_ingestion_queue_depth" }]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Cloud delivery failures",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "refId": "A", "expr": "increase(edge_cloud_retry_total[5m])" }]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Retry rate",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "refId": "A", "expr": "rate(edge_cloud_retry_total[1m])" }]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Ingest latency P50 P95 P99",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        { "refId": "A", "expr": "histogram_quantile(0.50, sum by (le, protocol) (rate(edge_ingestion_latency_seconds_bucket[5m])))" },
+        { "refId": "B", "expr": "histogram_quantile(0.95, sum by (le, protocol) (rate(edge_ingestion_latency_seconds_bucket[5m])))" },
+        { "refId": "C", "expr": "histogram_quantile(0.99, sum by (le, protocol) (rate(edge_ingestion_latency_seconds_bucket[5m])))" }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Delivery latency P50 P95 P99",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        { "refId": "A", "expr": "histogram_quantile(0.50, sum by (le) (rate(edge_delivery_latency_seconds_bucket[5m])))" },
+        { "refId": "B", "expr": "histogram_quantile(0.95, sum by (le) (rate(edge_delivery_latency_seconds_bucket[5m])))" },
+        { "refId": "C", "expr": "histogram_quantile(0.99, sum by (le) (rate(edge_delivery_latency_seconds_bucket[5m])))" }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Process CPU",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 32 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "refId": "A", "expr": "rate(process_cpu_seconds_total[1m])" }]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Process memory",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 32 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "refId": "A", "expr": "process_resident_memory_bytes" }]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Local buffer utilization",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 40 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "refId": "A", "expr": "edge_pending_disk_events" }]
+    }
+  ]
+}

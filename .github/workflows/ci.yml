@@ -1,0 +1,56 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.26.4"
+      - run: go test -race -count=1 ./...
+      - run: go vet ./...
+      - run: go build -o bin/ ./cmd/...
+
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: build image
+        run: docker build -f deployments/docker/Dockerfile -t edge-gateway:local .
+      - name: compose config
+        run: docker compose -f deployments/compose.yaml --profile lab config
+      - name: scan image
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.1 image --exit-code 0 edge-gateway:local
+
+  mosquitto:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.26.4"
+      - name: start broker
+        run: docker run -d --name mosquitto -p 127.0.0.1:1883:1883 -v "$PWD/deployments/docker/mosquitto.lab.conf:/mosquitto/config/mosquitto.conf:ro" eclipse-mosquitto:2
+      - name: wait for broker
+        run: |
+          for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+            if (echo >/dev/tcp/127.0.0.1/1883) >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+      - name: mqtt tests
+        run: EDGE_MQTT_URL=tcp://127.0.0.1:1883 go test -count=1 -timeout 180s ./internal/mqtt/
+
+  helm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: template
+        run: docker run --rm -v "$PWD:/work" -w /work --entrypoint helm alpine/helm:3.16.4 template edge deployments/helm/edge-gateway

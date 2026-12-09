@@ -1,0 +1,75 @@
+# Profile "lab" is required. `docker compose up` with no profile starts nothing.
+# Host ports bind 127.0.0.1. Containers listen on 0.0.0.0 inside the network.
+# This file has not been started on the authoring workstation.
+name: edge-telemetry-lab
+
+services:
+  cloud:
+    profiles: ["lab"]
+    build:
+      context: ..
+      dockerfile: deployments/docker/Dockerfile
+    entrypoint: ["/cloud-receiver"]
+    user: "65532:65532"
+    read_only: true
+    environment:
+      CLOUD_HTTP_ADDR: 0.0.0.0:9800
+      CLOUD_DB: /data/cloud.db
+    tmpfs:
+      - /data:uid=65532,gid=65532,mode=0770
+    ports:
+      - "127.0.0.1:9800:9800"
+
+  gateway:
+    profiles: ["lab"]
+    build:
+      context: ..
+      dockerfile: deployments/docker/Dockerfile
+    user: "65532:65532"
+    read_only: true
+    environment:
+      EDGE_TCP_ADDR: 0.0.0.0:9701
+      EDGE_UDP_ADDR: 0.0.0.0:9702
+      EDGE_HTTP_ADDR: 0.0.0.0:9700
+      EDGE_DB: /data/edge.db
+      EDGE_CLOUD_URL: http://cloud:9800
+    tmpfs:
+      - /data:uid=65532,gid=65532,mode=0770
+    ports:
+      - "127.0.0.1:9700:9700"
+      - "127.0.0.1:9701:9701"
+      - "127.0.0.1:9702:9702/udp"
+    depends_on:
+      - cloud
+
+  mosquitto:
+    profiles: ["lab"]
+    image: eclipse-mosquitto:2
+    command: ["/usr/sbin/mosquitto", "-c", "/mosquitto/config/mosquitto.conf"]
+    volumes:
+      - ./docker/mosquitto.lab.conf:/mosquitto/config/mosquitto.conf:ro
+    ports:
+      - "127.0.0.1:1883:1883"
+
+  simulator:
+    profiles: ["lab"]
+    build:
+      context: ..
+      dockerfile: deployments/docker/Dockerfile
+    entrypoint: ["/device-simulator"]
+    command: ["-transport", "tcp", "-tcp", "gateway:9701", "-devices", "10", "-count", "50", "-per-second", "10"]
+    read_only: true
+    user: "65532:65532"
+    depends_on:
+      - gateway
+
+  prometheus:
+    profiles: ["lab"]
+    image: prom/prometheus:v2.55.1
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus"]
+    volumes:
+      - ../monitoring/prometheus.integration.yml:/etc/prometheus/prometheus.yml:ro
+    tmpfs:
+      - /prometheus
+    ports:
+      - "127.0.0.1:9090:9090"

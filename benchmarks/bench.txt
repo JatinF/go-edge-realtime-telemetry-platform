@@ -1,0 +1,61 @@
+?   	github.com/JatinF/go-edge-realtime-telemetry-platform/cmd/cloud-receiver	[no test files]
+?   	github.com/JatinF/go-edge-realtime-telemetry-platform/cmd/device-simulator	[no test files]
+?   	github.com/JatinF/go-edge-realtime-telemetry-platform/cmd/gateway	[no test files]
+2026/11/17 17:11:59 http: TLS handshake error from 127.0.0.1:54189: tls: client didn't provide a certificate
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/cloudapi	0.722s
+?   	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/config	[no test files]
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/delivery	0.696s
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/frame	0.256s
+goos: windows
+goarch: amd64
+pkg: github.com/JatinF/go-edge-realtime-telemetry-platform/internal/gateway
+cpu: 11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz
+BenchmarkPersist-8   	    1633	    791032 ns/op	    4164 B/op	      88 allocs/op
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/gateway	2.921s
+?   	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/health	[no test files]
+?   	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/ingest	[no test files]
+time=2026-11-17T17:12:04.523-08:00 level=INFO msg="added hook" hook=allow-all-auth
+time=2026-11-17T17:12:04.524-08:00 level=INFO msg="attached listener" id=tcp protocol=tcp address=127.0.0.1:54194
+time=2026-11-17T17:12:04.524-08:00 level=INFO msg="mochi mqtt starting" version=2.7.9
+time=2026-11-17T17:12:04.525-08:00 level=INFO msg="mochi mqtt server started"
+time=2026-11-17T17:12:04.604-08:00 level=INFO msg="gracefully stopping server"
+time=2026-11-17T17:12:04.605-08:00 level=INFO msg="stopping hook" hook=allow-all-auth
+time=2026-11-17T17:12:04.605-08:00 level=INFO msg="mochi mqtt server stopped"
+time=2026-11-17T17:12:04.611-08:00 level=INFO msg="added hook" hook=allow-all-auth
+time=2026-11-17T17:12:04.611-08:00 level=INFO msg="attached listener" id=tls protocol=tcp address=127.0.0.1:54197
+time=2026-11-17T17:12:04.611-08:00 level=INFO msg="mochi mqtt starting" version=2.7.9
+time=2026-11-17T17:12:04.611-08:00 level=INFO msg="mochi mqtt server started"
+time=2026-11-17T17:12:04.690-08:00 level=WARN msg="" listener=tls error="read connection: tls: client didn't provide a certificate"
+time=2026-11-17T17:12:04.692-08:00 level=WARN msg="" listener=tls error="read connection: tls: client didn't provide a certificate"
+time=2026-11-17T17:12:04.693-08:00 level=INFO msg="gracefully stopping server"
+time=2026-11-17T17:12:04.693-08:00 level=INFO msg="stopping hook" hook=allow-all-auth
+time=2026-11-17T17:12:04.693-08:00 level=INFO msg="mochi mqtt server stopped"
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/mqtt	0.877s
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/observe	0.476s
+?   	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/protocol	[no test files]
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/queue	0.274s
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/security	0.320s
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/sim	0.223s
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/storage	0.347s
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/tcp	0.510s
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/telemetry	0.210s
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/internal/udp	0.457s
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/tests/chaos	0.199s
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/tests/integration	0.569s
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/tests/load	0.384s

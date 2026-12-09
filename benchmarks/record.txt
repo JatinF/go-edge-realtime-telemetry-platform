@@ -1,0 +1,5 @@
+=== RUN   TestRecordLocalIngest
+    record_test.go:84: wrote F:\agy\github\go-edge-realtime-telemetry-platform\benchmarks\latest.json
+--- PASS: TestRecordLocalIngest (1.15s)
+PASS
+ok  	github.com/JatinF/go-edge-realtime-telemetry-platform/tests/load	1.677s

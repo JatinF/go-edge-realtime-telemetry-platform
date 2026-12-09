@@ -1,0 +1,10 @@
+.git
+bin
+*.db
+*.db-wal
+*.db-shm
+*.pem
+*.key
+*.exe
+coverage.out
+benchmarks

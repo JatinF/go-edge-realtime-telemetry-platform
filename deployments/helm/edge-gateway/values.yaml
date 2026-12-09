@@ -1,0 +1,14 @@
+applied: false
+image:
+  repository: edge-gateway
+  tag: local
+replicaCount: 1
+gateway:
+  tcpAddr: 0.0.0.0:9701
+  udpAddr: 0.0.0.0:9702
+  httpAddr: 0.0.0.0:9700
+  cloudURL: http://cloud-receiver:9800
+cloud:
+  httpAddr: 0.0.0.0:9800
+persistence:
+  size: 1Gi

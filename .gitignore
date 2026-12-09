@@ -1,0 +1,8 @@
+bin/
+*.db
+*.db-wal
+*.db-shm
+*.pem
+*.key
+coverage.out
+*.exe
