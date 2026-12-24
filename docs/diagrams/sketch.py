@@ -26,6 +26,7 @@ FILLS = {
 }
 ACCENT = {
     "blue": "#1c6dd0",
+    "yellow": "#a67c00",
     "orange": "#e8590c",
     "green": "#2f9e44",
     "red": "#d6336c",
@@ -44,6 +45,9 @@ class Sketch:
         self.w, self.h, self.title, self.subtitle = w, h, title, subtitle
         self.r = random.Random(seed)
         self.out: list[str] = []
+        self.labels: list[str] = []  # drawn last, so no line crosses a label
+        self.titles: list[tuple] = []
+        self.segments: list[tuple] = []
         self.boxes: dict[str, tuple[float, float, float, float]] = {}
 
     # ---- primitives ----
@@ -86,15 +90,23 @@ class Sketch:
             hx, hy = to[0] + 13 * math.cos(a), to[1] + 13 * math.sin(a)
             self._stroke(self._curve(hx, hy, *to, rough=0.4), color, width)
 
-    def text(self, x, y, s, size=16, anchor="middle", color=INK, weight=400):
+    def text(
+        self, x, y, s, size=16, anchor="middle", color=INK, weight=400, halo=False
+    ):
+        out = self.labels if halo else self.out
+        extra = (
+            ' stroke="#fffdf8" stroke-width="6" stroke-linejoin="round" paint-order="stroke"'
+            if halo
+            else ""
+        )
         lines = s.split("\n")
         lh = size * 1.28
         y0 = y - (len(lines) - 1) * lh / 2
         for i, ln in enumerate(lines):
-            self.out.append(
+            out.append(
                 f'<text x="{x:.1f}" y="{y0 + i * lh:.1f}" font-size="{size}" '
                 f'text-anchor="{anchor}" dominant-baseline="central" fill="{color}" '
-                f'font-weight="{weight}">{esc(ln)}</text>'
+                f'font-weight="{weight}"{extra}>{esc(ln)}</text>'
             )
 
     def _rect_path(self, x, y, w, h):
@@ -155,7 +167,29 @@ class Sketch:
     def group(self, x, y, w, h, label, color="gray", size=18):
         c = ACCENT.get(color, color)
         self._stroke(self._rect_path(x, y, w, h), c, 1.5, dash="9 7", opacity=0.9)
-        self.text(x + 14, y + 20, label, size, anchor="start", color=c, weight=600)
+        self.titles.append((x, y, w, label, size, c))
+
+    def _place_titles(self):
+        """Put each group title left, right or centre: the first spot no arrow crosses."""
+        for x, y, w, label, size, c in self.titles:
+            tw = len(label) * size * 0.56
+            spots = [x + 14, x + w - 14 - tw, x + (w - tw) / 2]
+
+            def hits(tx, ty=y, tw=tw):
+                n = 0
+                for (ax, ay), (bx, by) in self.segments:
+                    for i in range(41):
+                        px, py = ax + (bx - ax) * i / 40, ay + (by - ay) * i / 40
+                        if tx - 10 < px < tx + tw + 10 and ty + 6 < py < ty + 36:
+                            n += 1
+                            break
+                return n
+
+            tx = min(spots, key=hits)  # ties keep the leftmost spot
+            self.text(
+                tx, y + 20, label, size, anchor="start", color=c, weight=600, halo=True
+            )
+        self.titles = []
 
     def note(self, x, y, s, size=14, anchor="start", color=MUTED):
         self.text(x, y, s, size, anchor=anchor, color=color)
@@ -169,6 +203,10 @@ class Sketch:
         dx, dy = toward[0] - cx, toward[1] - cy
         if dx == 0 and dy == 0:
             return cx, cy
+        if abs(dy) > h / 2 + 30:  # another row: leave through the facing edge
+            off = dx * (h / 2 + 7) / abs(dy)
+            lim = w / 2 - 18
+            return cx + max(-lim, min(lim, off)), cy + math.copysign(h / 2 + 7, dy)
         t = min(
             (w / 2 + 7) / abs(dx) if dx else 1e9, (h / 2 + 7) / abs(dy) if dy else 1e9
         )
@@ -198,6 +236,7 @@ class Sketch:
         c = ACCENT.get(color, color)
         ca, cb = self._center(a), self._center(b)
         p1, p2 = self._anchor(a, cb), self._anchor(b, ca)
+        self.segments.append((p1, p2))
         L = math.hypot(p2[0] - p1[0], p2[1] - p1[1]) or 1
         nx, ny = -(p2[1] - p1[1]) / L, (p2[0] - p1[0]) / L
         ctrl = ((p1[0] + p2[0]) / 2 + nx * bend, (p1[1] + p2[1]) / 2 + ny * bend)
@@ -216,6 +255,7 @@ class Sketch:
                 label,
                 lsize,
                 color=c if color != "ink" else MUTED,
+                halo=True,
             )
 
     def legend(self, x, y, items, gap=250):
@@ -228,6 +268,7 @@ class Sketch:
 
     # ---- output ----
     def svg(self) -> str:
+        self._place_titles()
         head = [
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" '
             f'height="{self.h}" viewBox="0 0 {self.w} {self.h}" font-family="{FONT}" '
@@ -239,7 +280,7 @@ class Sketch:
         self.text(36, 36, self.title, 26, anchor="start", weight=700)
         if self.subtitle:
             self.note(36, 66, self.subtitle, 14.5)
-        return "\n".join(head + self.out + ["</svg>"]) + "\n"
+        return "\n".join(head + self.out + self.labels + ["</svg>"]) + "\n"
 
 
 # ==========================================================================
